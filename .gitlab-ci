@@ -1,0 +1,30 @@
+# stages:
+#   - build
+#   - deploy
+
+# build-job:
+#   image: oven/bun:1.1.26
+#   stage: build
+#   script:
+#     - bun install
+#     - bun run build
+#   artifacts:
+#     paths:
+#       - .next
+#       - node_modules
+
+# deploy-job:
+#   stage: deploy
+#   before_script:
+#     - "which ssh-agent || ( apt-get update -y && apt-get install openssh-client git -y )"
+#     - eval $(ssh-agent -s)
+#     - echo "$STAGING_SERVER_KEY" | tr -d '\r' | ssh-add -
+#     - mkdir -p ~/.ssh
+#     - chmod 700 ~/.ssh
+#     - ssh-keyscan $STAGING_SERVER_HOST >> ~/.ssh/known_hosts
+#     - chmod 644 ~/.ssh/known_hosts
+#   script:
+#     - scp -r .next/ node_modules/ $STAGING_SERVER_USER@$STAGING_SERVER_HOST:seven-verse-next/
+#     - ssh $STAGING_SERVER_USER@$STAGING_SERVER_HOST 'cd seven-verse-next && git pull origin main && /home/ubuntu/.bun/bin/pm2 start'
+#   only:
+#     - main
